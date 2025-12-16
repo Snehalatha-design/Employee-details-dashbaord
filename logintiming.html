@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employee Time Dashboard</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet" />
+    <link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+
+    <style>
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #cfc7c7;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+    }
+
+    .container-fluid {
+      padding: 0;
+      flex: 1;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      height: 100vh;
+      background-color: #ffffff;
+      border-radius: 0;
+      overflow: hidden;
+      margin: 0;
+      box-shadow: none;
+    }
+
+    .sidebar {
+      background-color: #315f86;
+      color: #ffffff;
+      height: 100%;
+      padding: 1.5rem 1.2rem;
+    }
+
+    .profile-block {
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .profile-avatar-wrap {
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      padding: 4px;
+      margin-right: 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .profile-role {
+      font-size: 0.8rem;
+    }
+
+    /* MENU LAYOUT (desktop + mobile) */
+    .menu {
+      font-size: 0.85rem;
+      margin-bottom: 2rem;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .menu-heading {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .menu-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+    }
+
+    .menu-footer {
+      margin-top: auto;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.2rem;
+      margin-bottom: 0.2rem;
+      border-radius: 0.4rem;
+      cursor: pointer;
+      color: #e6f0fb;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .menu-item i {
+      font-size: 1rem;
+    }
+
+    .menu-item:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .menu-item.active {
+      border: 1px solid white;
+      border-radius: 0.4rem;
+      color: white;
+      padding: 5px;
+    }
+
+    .menu-item.active i {
+      color: #ffffff;
+    }
+
+    /* PaySlips styled like menu item */
+    .payslip-box {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.2rem;
+      margin-bottom: 0.8rem;
+      border-radius: 0.4rem;
+      cursor: pointer;
+      color: #e6f0fb;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .payslip-box i {
+      font-size: 1rem;
+    }
+
+    .payslip-box:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .payslip-box.active {
+      background-color: rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-logout-side {
+      width: 100%;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      padding: 0.45rem 0;
+      background: transparent;
+      border: 1px solid #ffffff;
+      color: #ffffff;
+    }
+
+    .btn-logout-side:hover {
+      background-color: #f44336;
+      border-color: #f44336;
+    }
+
+    .main-area {
+      padding: 1.6rem 2.2rem;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.8rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .name-stack {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .name-stack-line {
+      width: 4px;
+      height: 40px;
+      background-color: #1b1b1b;
+    }
+
+    .name-stack-text h5 {
+      margin-bottom: 0.1rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .name-stack-text small {
+      font-size: 0.85rem;
+      color: #666;
+    }
+
+    /* SMALL PROFILE IMAGE IN HEADER (MOBILE ONLY) */
+    .header-avatar-mobile {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #315f86;
+    }
+
+    .time-card {
+      background-color: #2f6791;
+      color: #ffffff;
+      border-radius: 1rem;
+      padding: 1.4rem 1rem 1.1rem;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .time-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.15rem;
+      letter-spacing: 0.03em;
+    }
+
+    .time-card .day-text {
+      font-size: 0.9rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .time-card .btn {
+      border-radius: 999px;
+      padding: 0.35rem 1.6rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background-color: #467eb1;
+      border: none;
+    }
+
+    .time-card .btn-outline-light {
+      background-color: transparent;
+      border: 1px solid #ffffff;
+    }
+
+    .time-card .btn:hover {
+      opacity: 0.9;
+    }
+
+    .status-text {
+      margin-top: 1.2rem;
+      font-size: 0.95rem;
+      color: #353535;
+    }
+
+    .status-text strong {
+      font-weight: 700;
+    }
+
+    .main-content-wrapper {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    #defaultView {
+      flex: 0 0 auto;
+      display: block;
+    }
+
+    #defaultView .row {
+      width: 100%;
+      max-width: 700px;
+      margin-top: 10%;
+    }
+
+    #statusMessage {
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    #contentFrame {
+      width: 100%;
+      flex: 1 1 auto;
+      border: none;
+      display: none;
+      height: 100%;
+    }
+
+    /* Sidebar overlay for mobile */
+    .sidebar-overlay {
+      display: none;
+    }
+
+    .sidebar-overlay.show {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 1030;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    @media (max-width: 991.98px) {
+      .main-area {
+        padding: 1.5rem;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+
+      html,
+      body {
+        height: auto;
+        overflow-y: auto;
+      }
+
+      body {
+        display: block;
+      }
+
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .main-area {
+        height: auto;
+        min-height: 100vh;
+        padding: 1.2rem 1rem 1.6rem;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 260px;
+        max-width: 80%;
+        height: 100%;
+        z-index: 1040;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease-in-out;
+        line-height: 1rem;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      /* HIDE PROFILE ON MOBILE, SHOW "MENU" HEADING */
+      .profile-block {
+        display: none;
+      }
+
+      .menu-heading {
+        display: block;
+      }
+
+      .top-header {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .status-dot {
+        margin-left: 0.5rem;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        border: 2px solid #315f86;
+        background-color: #315f86;
+        padding: 0.4rem 1.3rem;
+        font-size: 1rem;
+        color: #ffffff;
+        font-weight: 600;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+        gap: 0.4rem;
+      }
+
+      .mobile-menu-btn i {
+        font-size: 1.2rem;
+      }
+
+      .mobile-menu-btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      }
+
+      .time-card {
+        margin-bottom: 1rem;
+      }
+
+      .main-content-wrapper {
+        min-height: auto;
+      }
+    }
+    .view-btn {
+  font-size: 0.8rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.35rem;
+  background-color: #315f86;
+  color: white;
+  cursor: pointer;
+}
+
+
+
+  </style>
+  </head>
+
+  <body>
+    <div class="container-fluid">
+      <div class="app-shell row gx-0">
+        <!-- SIDEBAR -->
+        <aside class="col-12 col-md-3 sidebar d-flex flex-column" id="sidebar">
+          <div class="profile-block">
+            <div class="profile-avatar-wrap">
+              <img
+                src="https://media.istockphoto.com/id/1354842602/photo/portrait-of-a-young-businesswoman-working-on-a-laptop-in-an-office.jpg?s=612x612&w=0&k=20&c=kfP1g2712RiaxsDriIxFo363ARlaL2D591s-22CnIo8="
+                alt="Profile" class="profile-avatar" />
+            </div>
+            <div>
+              <div class="profile-name">SnehaLatha</div>
+              <div class="profile-role">Developer</div>
+            </div>
+          </div>
+
+          <div class="menu flex-grow-1">
+            <!-- This shows only on mobile -->
+            <div class="menu-heading d-md-none">Menu</div>
+
+            <div class="menu-list">
+              <div class="menu-item"
+                onclick="loadScreen('employeework.html', this)">
+                <i class="bi bi-people-fill"></i>
+                <span>Employee Works</span>
+              </div>
+              <div class="menu-item"
+                onclick="loadScreen('uploadworks.html', this)">
+                <i class="bi bi-upload"></i>
+                <span>Upload Works</span>
+              </div>
+              <div class="menu-item"
+                onclick="loadScreen('perfomance.html', this)">
+                <i class="bi bi-bar-chart-line"></i>
+                <span>Performance</span>
+              </div>
+              <div class="menu-item"
+                onclick="loadScreen('sheduletime.html', this)">
+                <i class="bi bi-calendar-week"></i>
+                <span>Schedules</span>
+              </div>
+              <div class="menu-item"
+                onclick="loadScreen('messages.html', this)">
+                <i class="bi bi-chat-dots"></i>
+                <span>Messages</span>
+              </div>
+              <div class="menu-item"
+                onclick="loadScreen('notifications.html', this)">
+                <i class="bi bi-bell"></i>
+                <span>Notifications</span>
+              </div>
+              <div class="menu-item"
+                onclick="loadScreen('dumpfiles.html', this)">
+                <i class="bi bi-trash"></i>
+                <span>Dump Files</span>
+              </div>
+
+              <div class="payslip-box mt-3"
+                onclick="loadScreen('payslips.html', this)">
+                <i class="bi bi-receipt"></i>
+                <span>PaySlips</span>
+              </div>
+              <div class="menu-footer mt-2">
+                <a href="index.html">
+                  <button class="btn-logout-side" id="btnLogoutSide">
+                    <i class="bi bi-box-arrow-right me-1"></i> Log Out
+                  </button>
+                </a>
+              </div>
+            </div>
+
+          </div>
+
+        </aside>
+
+        <!-- MAIN -->
+        <main class="col-12 col-md-9 main-area d-flex flex-column">
+          <div class="top-header" id="topHeader">
+            <div class="name-stack w-100">
+              <div class="name-stack-line"></div>
+
+              <div class="d-flex align-items-center gap-2 flex-grow-1">
+                <img
+                  src="https://media.istockphoto.com/id/1354842602/photo/portrait-of-a-young-businesswoman-working-on-a-laptop-in-an-office.jpg?s=612x612&w=0&k=20&c=kfP1g2712RiaxsDriIxFo363ARlaL2D591s-22CnIo8="
+                  alt="Profile"
+                  class="header-avatar-mobile d-inline-block d-md-none">
+
+                <div class="name-stack-text">
+                  <h5>SnehaLatha</h5>
+                  <small>Developer</small>
+                </div>
+              </div>
+
+              <!-- VIEW BUTTON -->
+              <div class="view-btn-wrapper">
+                <div class="view-btn"
+                  onclick="loadScreen('loginhistory.html', this)">
+                  <span>View</span>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="d-flex align-items-center">
+              <button type="button" class="mobile-menu-btn d-md-none me-2"
+                onclick="toggleSidebar()">
+                <i class="bi bi-list"></i>
+                <span>Menu</span>
+              </button>
+              <div class="status-dot"></div>
+            </div>
+          </div>
+
+          <div class="main-content-wrapper">
+            <div id="defaultView">
+              <div class="row justify-content-center">
+                <div class="col-11 col-sm-6 col-lg-4 mb-3 mb-lg-0">
+                  <div class="time-card">
+                    <h3 id="loginTime"></h3>
+                    <div class="day-text" id="loginDay">Monday</div>
+                    <button class="btn btn-primary btn-sm"
+                      disabled>Login</button>
+                  </div>
+                </div>
+                <div class="col-11 col-sm-6 col-lg-4">
+                  <div class="time-card">
+                    <h3 id="logoutTime">Loading......</h3>
+                    <div class="day-text" id="logoutDay">Monday</div>
+                    <button class="btn btn-outline-light btn-sm"
+                      id="btnLogoutMain">
+                      Logout
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="status-text text-center" id="statusMessage">
+              </div>
+            </div>
+
+            <iframe id="contentFrame" src></iframe>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"
+      onclick="toggleSidebar()"></div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    const btnLogoutMain = document.getElementById("btnLogoutMain");
+    const btnLogoutSide = document.getElementById("btnLogoutSide");
+
+    const loginTimeEl = document.getElementById("loginTime");
+    const loginDayEl = document.getElementById("loginDay");
+    const logoutTimeEl = document.getElementById("logoutTime");
+    const logoutDayEl = document.getElementById("logoutDay");
+    const statusMessageEl = document.getElementById("statusMessage");
+
+    const defaultView = document.getElementById("defaultView");
+    const contentFrame = document.getElementById("contentFrame");
+    const topHeader = document.getElementById("topHeader");
+
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+    let loginDate = null;
+    let timerInterval = null;
+
+    function formatTime(date) {
+      const days = [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+      ];
+
+      let hours = date.getHours();
+      const ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12;
+      if (hours === 0) hours = 12;
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      const seconds = String(date.getSeconds()).padStart(2, "0");
+
+      return {
+        timeStr: `${hours}:${minutes}:${seconds} ${ampm}`,
+        dayStr: days[date.getDay()],
+      };
+    }
+
+    function startLogoutTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const now = new Date();
+        const { timeStr } = formatTime(now);
+        logoutTimeEl.textContent = timeStr;
+      }, 1000);
+    }
+
+    function handleLogout() {
+      if (!loginDate) return;
+      clearInterval(timerInterval);
+      timerInterval = null;
+
+      const logoutDate = new Date();
+      const { timeStr, dayStr } = formatTime(logoutDate);
+      logoutTimeEl.textContent = timeStr;
+      logoutDayEl.textContent = dayStr;
+
+      const diffMs = logoutDate - loginDate;
+
+      const totalSeconds = Math.floor(diffMs / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      statusMessageEl.innerHTML =
+        `Successfully Logged Out. Your Work Duration of Today is ` +
+        `<strong>${hours} hours ${minutes} mins ${seconds} secs</strong>.`;
+    }
+
+    function clearMenuActive() {
+      const all = document.querySelectorAll(".menu-item, .payslip-box");
+      all.forEach(el => el.classList.remove("active"));
+    }
+
+    function loadScreen(fileName, menuElement) {
+      clearMenuActive();
+      if (menuElement) {
+        menuElement.classList.add("active");
+      }
+
+      defaultView.style.display = "none";
+      topHeader.style.display = "none";
+
+      contentFrame.style.display = "block";
+      contentFrame.src = fileName;
+
+      if (window.innerWidth <= 767.98) {
+        closeSidebar();
+      }
+    }
+
+    contentFrame.addEventListener("load", () => {
+      try {
+        const doc = contentFrame.contentDocument || contentFrame.contentWindow.document;
+        if (!doc) return;
+
+        const style = doc.createElement("style");
+        style.textContent = `
+          html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: auto;
+            scrollbar-width: none;
+          }
+          html::-webkit-scrollbar,
+          body::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+            display: none;
+          }
+        `;
+        doc.head.appendChild(style);
+      } catch (e) {
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loginDate = new Date();
+      const { timeStr, dayStr } = formatTime(loginDate);
+      loginTimeEl.textContent = timeStr;
+      loginDayEl.textContent = dayStr;
+      logoutDayEl.textContent = dayStr;
+      statusMessageEl.textContent = "";
+      startLogoutTimer();
+    });
+
+    btnLogoutMain.addEventListener("click", handleLogout);
+    btnLogoutSide.addEventListener("click", handleLogout);
+
+    function toggleSidebar() {
+      const isOpen = sidebar.classList.contains("open");
+      if (isOpen) {
+        closeSidebar();
+      } else {
+        openSidebar();
+      }
+    }
+
+    function openSidebar() {
+      sidebar.classList.add("open");
+      sidebarOverlay.classList.add("show");
+    }
+
+    function closeSidebar() {
+      sidebar.classList.remove("open");
+      sidebarOverlay.classList.remove("show");
+    }
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth >= 768) {
+        closeSidebar();
+      }
+    });
+  </script>
+  </body>
+
+</html>
